@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+
+        #expense-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button[type="submit"] {
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            transition: 0.3s;
+        }
+
+        li:hover {
+            background: #f0f1fa;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        li span {
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+        }
+
+        .amount {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .total-section h3 {
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .total-section span {
+            font-size: 32px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>💰 Expense Tracker</h1>
+
+        <form id="expense-form">
+            <input type="text" id="description" placeholder="Description (e.g., Groceries)" required>
+            <input type="number" id="amount" placeholder="Amount (₹)" required>
+            <button type="submit">Add Expense</button>
+        </form>
+
+        <ul id="expense-list">
+            <div class="empty-state">No expenses yet. Add one to get started!</div>
+        </ul>
+
+        <div class="total-section">
+            <h3>Total Expenses</h3>
+            <span>₹<span id="total">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("expense-form");
+        const descriptionInput = document.getElementById("description");
+        const amountInput = document.getElementById("amount");
+        const expenseList = document.getElementById("expense-list");
+        const totalSpan = document.getElementById("total");
+
+        let total = 0;
+        let expenseCount = 0;
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const desc = descriptionInput.value;
+            const amt = Number(amountInput.value);
+
+            if (desc === "" || amt <= 0) return;
+
+            addExpense(desc, amt);
+
+            descriptionInput.value = "";
+            amountInput.value = "";
+        });
+
+        function addExpense(desc, amt) {
+            // Remove empty state on first expense
+            if (expenseCount === 0) {
+                expenseList.innerHTML = "";
+            }
+
+            const li = document.createElement("li");
+            li.innerHTML = `
+                <span>${desc}</span>
+                <span class="amount">₹${amt}</span>
+                <button class="delete-btn">✕</button>
+            `;
+
+            expenseList.appendChild(li);
+            expenseCount++;
+
+            total += amt;
+            updateTotal();
+
+            li.querySelector(".delete-btn").addEventListener("click", function() {
+                expenseList.removeChild(li);
+                expenseCount--;
+                total -= amt;
+                updateTotal();
+
+                // Show empty state if no expenses
+                if (expenseCount === 0) {
+                    expenseList.innerHTML = '<div class="empty-state">No expenses yet. Add one to get started!</div>';
+                }
+            });
+        }
+
+        function updateTotal() {
+            totalSpan.textContent = total;
+        }
+    </script>
+</body>
+</html>
